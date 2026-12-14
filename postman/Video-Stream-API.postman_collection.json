@@ -1,0 +1,780 @@
+{
+  "info": {
+    "_postman_id": "bd2d8b5c-6e78-4c46-9129-d35f2d4a9fc6",
+    "name": "Video Stream API",
+    "description": "Creator and viewer app requests. Use the Creator dashboard folder with token, and the Viewer app flow folder with viewerToken. Set IDs from responses or collection variables as needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "viewerToken", "value": "", "type": "string" },
+    { "key": "videoId", "value": "1", "type": "string" },
+    { "key": "seriesId", "value": "1", "type": "string" },
+    { "key": "viewerVideoId", "value": "1", "type": "string" },
+    { "key": "viewerSeriesId", "value": "1", "type": "string" },
+    { "key": "tierId", "value": "1", "type": "string" },
+    { "key": "membershipTierId", "value": "1", "type": "string" },
+    { "key": "membershipId", "value": "1", "type": "string" },
+    { "key": "postId", "value": "1", "type": "string" },
+    { "key": "optionId", "value": "1", "type": "string" },
+    { "key": "creatorId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"a-long-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"a-long-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get current account",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Creator dashboard",
+      "item": [
+        {
+          "name": "Get profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profile" }
+        },
+        {
+          "name": "Save creator profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Ravi Sharma\",\n  \"bio\": \"Educator and creator\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\",\n  \"category\": \"Education\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/profile"
+          }
+        },
+        {
+          "name": "Get dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard" }
+        },
+        {
+          "name": "Create free membership tier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('tierId', pm.response.json().tier.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fan Club\",\n  \"description\": \"Support the creator and join the community\",\n  \"monthlyAmount\": 0,\n  \"currency\": \"USD\",\n  \"perks\": [\"Members-only community\", \"Early access to episodes\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/membership-tiers"
+          }
+        },
+        {
+          "name": "List creator membership tiers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/membership-tiers" }
+        }
+      ]
+    },
+    {
+      "name": "Viewer app flow",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          { "key": "token", "value": "{{viewerToken}}", "type": "string" }
+        ]
+      },
+      "item": [
+        {
+          "name": "Register viewer account",
+          "auth": { "type": "noauth" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('viewerToken', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"viewer@example.com\",\n  \"password\": \"a-long-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login viewer account",
+          "auth": { "type": "noauth" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('viewerToken', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"viewer@example.com\",\n  \"password\": \"a-long-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "List onboarding interest categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/interest-categories"
+          }
+        },
+        {
+          "name": "Get onboarding interests",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/viewer/interests" }
+        },
+        {
+          "name": "Save onboarding interests",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": [\"Education\", \"Knowledge\", \"Technology\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/viewer/interests"
+          }
+        },
+        {
+          "name": "Home feed",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/viewer/home" }
+        },
+        {
+          "name": "Discover creators",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const creators = pm.response.json().creators || [];",
+                  "  if (creators.length) pm.collectionVariables.set('creatorId', creators[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/creators?page=1&limit=20&category=Education"
+          }
+        },
+        {
+          "name": "Search creators",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/creators?page=1&limit=20&query=Ravi&category=Education"
+          }
+        },
+        {
+          "name": "Creator profile and membership tiers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.series && data.series.length) pm.collectionVariables.set('viewerSeriesId', data.series[0].id);",
+                  "  if (data.membershipTiers && data.membershipTiers.length) pm.collectionVariables.set('membershipTierId', data.membershipTiers[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/creators/{{creatorId}}"
+          }
+        },
+        {
+          "name": "Follow creator",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/community/creators/{{creatorId}}/follow" }
+        },
+        {
+          "name": "Creator membership offer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/creators/{{creatorId}}/membership"
+          }
+        },
+        {
+          "name": "Join free or paid membership tier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('membershipId', pm.response.json().membership.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tierId\": \"{{membershipTierId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/viewer/creators/{{creatorId}}/membership"
+          }
+        },
+        {
+          "name": "Series page and episodes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const episodes = pm.response.json().episodes || [];",
+                  "  const playable = episodes.find((episode) => !episode.locked);",
+                  "  if (playable) pm.collectionVariables.set('viewerVideoId', playable.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/series/{{viewerSeriesId}}"
+          }
+        },
+        {
+          "name": "Play video",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}"
+          }
+        },
+        {
+          "name": "Record viewer playback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/views"
+          }
+        },
+        {
+          "name": "Like video",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/likes"
+          }
+        },
+        {
+          "name": "List video comments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/comments?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Comment on video",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"I enjoyed this episode!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/comments"
+          }
+        },
+        {
+          "name": "Unlike video",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/likes"
+          }
+        },
+        {
+          "name": "Save playback progress",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"positionSeconds\": 120,\n  \"durationSeconds\": 900\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/viewer/videos/{{viewerVideoId}}/progress"
+          }
+        },
+        {
+          "name": "My active memberships",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/memberships?status=active"
+          }
+        },
+        {
+          "name": "My pending memberships",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viewer/memberships?status=pending"
+          }
+        },
+        {
+          "name": "Cancel membership",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/viewer/memberships/{{membershipId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Videos",
+      "item": [
+        {
+          "name": "Create video",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('videoId', pm.response.json().video.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Introduction to Electronics\",\n  \"description\": \"Course introduction\",\n  \"category\": \"Education\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/videos"
+          }
+        },
+        {
+          "name": "List videos",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/videos?page=1&limit=20" }
+        },
+        {
+          "name": "Get video",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/videos/{{videoId}}" }
+        },
+        {
+          "name": "Record video view",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/videos/{{videoId}}/views" }
+        },
+        {
+          "name": "Upload video bytes",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/octet-stream" }],
+            "body": {
+              "mode": "file",
+              "file": { "src": "" }
+            },
+            "description": "In Postman choose Body > binary > Select File. Select the video file; do not use form-data.",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}/upload"
+          }
+        },
+        {
+          "name": "Delete video",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/videos/{{videoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Series and lessons",
+      "item": [
+        {
+          "name": "Create series",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('seriesId', pm.response.json().series.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Electronics - Key Concepts\",\n  \"description\": \"A beginner learning series\",\n  \"category\": \"Education\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/series"
+          }
+        },
+        {
+          "name": "List series",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/series" }
+        },
+        {
+          "name": "Get series and lessons",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/series/{{seriesId}}" }
+        },
+        {
+          "name": "Update series",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Electronics - Updated\",\n  \"description\": \"Updated description\",\n  \"category\": \"Education\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/series/{{seriesId}}"
+          }
+        },
+        {
+          "name": "Add video as lesson",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"videoId\": \"{{videoId}}\",\n  \"position\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/series/{{seriesId}}/lessons"
+          }
+        },
+        {
+          "name": "Remove lesson",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/series/{{seriesId}}/lessons/{{videoId}}"
+          }
+        },
+        {
+          "name": "Delete series",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/series/{{seriesId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Community",
+      "item": [
+        {
+          "name": "Create post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('postId', pm.response.json().postId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"post\",\n  \"title\": \"New lesson is live\",\n  \"body\": \"Check out the latest lesson.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts"
+          }
+        },
+        {
+          "name": "Create discussion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"discussion\",\n  \"title\": \"What should we cover next?\",\n  \"body\": \"Share your ideas.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts"
+          }
+        },
+        {
+          "name": "Create live Q&A",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"live_qa\",\n  \"title\": \"Live Q&A\",\n  \"body\": \"Join the session\",\n  \"liveUrl\": \"https://example.com/live\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts"
+          }
+        },
+        {
+          "name": "Create poll",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('postId', pm.response.json().postId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"poll\",\n  \"title\": \"Choose the next topic\",\n  \"options\": [\"Circuit basics\", \"Microcontrollers\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts"
+          }
+        },
+        {
+          "name": "List community posts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/community/posts?page=1&limit=20&kind=poll"
+          }
+        },
+        {
+          "name": "Get community post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const options = pm.response.json().options || [];",
+                  "  if (options.length) pm.collectionVariables.set('optionId', options[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/community/posts/{{postId}}" }
+        },
+        {
+          "name": "Comment on post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"This was helpful!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts/{{postId}}/comments"
+          }
+        },
+        {
+          "name": "Vote in poll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"optionId\": \"{{optionId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/community/posts/{{postId}}/votes"
+          }
+        },
+        {
+          "name": "Discover creators",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const creators = pm.response.json().creators || [];",
+                  "  if (creators.length) pm.collectionVariables.set('creatorId', creators[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/community/creators?page=1&limit=20" }
+        },
+        {
+          "name": "Get creator profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/community/creators/{{creatorId}}" }
+        },
+        {
+          "name": "Follow creator",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/community/creators/{{creatorId}}/follow" }
+        },
+        {
+          "name": "Unfollow creator",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/community/creators/{{creatorId}}/follow" }
+        },
+        {
+          "name": "List members",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/community/members" }
+        }
+      ]
+    },
+    {
+      "name": "Earnings and analytics",
+      "item": [
+        {
+          "name": "Get earnings",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/earnings" }
+        },
+        {
+          "name": "Get earnings by date",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/earnings?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Get analytics - 7 days",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics?days=7" }
+        },
+        {
+          "name": "Get analytics - 30 days",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics?days=30" }
+        },
+        {
+          "name": "Get analytics - 90 days",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics?days=90" }
+        }
+      ]
+    }
+  ]
+}
